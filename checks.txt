@@ -1,0 +1,19 @@
+test_bad_csv (test_lab8.DownloadTests.test_bad_csv) ... ok
+test_bad_limits (test_lab8.DownloadTests.test_bad_limits) ... ok
+test_bad_url (test_lab8.DownloadTests.test_bad_url) ... [1/1] №1 error ValueError Ожидается URL HTTP или HTTPS
+ok
+test_errors_do_not_stop_queue (test_lab8.DownloadTests.test_errors_do_not_stop_queue) ... [1/4] №1 error ClientResponseError 404, message='Not Found', url='http://127.0.0.1:44273/missing'
+[2/4] №2 error ValueError Недопустимый Content-Type text/plain
+[3/4] №3 error ValueError Пустой ответ
+ok
+test_parallelism_and_order (test_lab8.DownloadTests.test_parallelism_and_order) ... ok
+test_report_collision (test_lab8.DownloadTests.test_report_collision) ... ok
+test_size_cap (test_lab8.DownloadTests.test_size_cap) ... [1/1] №1 error ValueError Размер превышает 10 МиБ
+ok
+test_timeout (test_lab8.DownloadTests.test_timeout) ... [1/1] №1 error TimeoutError
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.702s
+
+OK
