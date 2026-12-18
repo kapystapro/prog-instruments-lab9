@@ -1,7 +1,41 @@
-INFO [1/8] №2 ok image_00002.png
-INFO [2/8] №1 ok image_00001.png
-INFO [3/8] №3 ok image_00003.png
-WARNING [4/8] №4 error ClientResponseError 404, message='Not Found', url='http://127.0.0.1:34905/missing'
+$ python main.py --profile dev --show-config
+environment: dev
+paths:
+  input: images.csv
+  output: downloads/dev
+download:
+  limit: 3
+  timeout: 5.0
+logging:
+  level: DEBUG
+
+$ python main.py --profile prod --show-config
+environment: prod
+paths:
+  input: images.csv
+  output: downloads/prod
+download:
+  limit: 20
+  timeout: 30.0
+logging:
+  level: INFO
+
+$ python main.py --profile prod --config configs/local.example.yaml --limit 4 --show-config
+environment: prod
+paths:
+  input: images.csv
+  output: downloads/custom
+download:
+  limit: 4
+  timeout: 30.0
+logging:
+  level: INFO
+
+$ python demo.py
+INFO [1/8] №1 ok image_00001.png
+INFO [2/8] №3 ok image_00003.png
+INFO [3/8] №2 ok image_00002.png
+WARNING [4/8] №4 error ClientResponseError 404, message='Not Found', url='http://127.0.0.1:45633/missing'
 WARNING [5/8] №6 error ValueError Недопустимый Content-Type text/plain
 INFO [6/8] №5 ok image_00005.png
 INFO [7/8] №7 ok image_00007.png

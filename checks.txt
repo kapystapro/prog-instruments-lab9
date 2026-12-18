@@ -1,8 +1,22 @@
+test_downloader_uses_yaml_settings (test_config.ConfigIntegrationTests.test_downloader_uses_yaml_settings) ... ok
+test_bad_yaml (test_config.ConfigTests.test_bad_yaml) ... ok
+test_cli_invalid_config_exits_cleanly (test_config.ConfigTests.test_cli_invalid_config_exits_cleanly) ... ok
+test_cli_show_effective_yaml (test_config.ConfigTests.test_cli_show_effective_yaml) ... ok
+test_cli_wins (test_config.ConfigTests.test_cli_wins) ... ok
+test_dev (test_config.ConfigTests.test_dev) ... ok
+test_invalid_values (test_config.ConfigTests.test_invalid_values) ... ok
+test_missing_file (test_config.ConfigTests.test_missing_file) ... ok
+test_missing_required_key (test_config.ConfigTests.test_missing_required_key) ... ok
+test_nonmapping_yaml (test_config.ConfigTests.test_nonmapping_yaml) ... ok
+test_optional_layer (test_config.ConfigTests.test_optional_layer) ... ok
+test_prod_inheritance (test_config.ConfigTests.test_prod_inheritance) ... ok
+test_unknown_key (test_config.ConfigTests.test_unknown_key) ... ok
+test_wrong_type (test_config.ConfigTests.test_wrong_type) ... ok
 test_bad_csv (test_lab8.DownloadTests.test_bad_csv) ... ok
 test_bad_limits (test_lab8.DownloadTests.test_bad_limits) ... ok
 test_bad_url (test_lab8.DownloadTests.test_bad_url) ... [1/1] №1 error ValueError Ожидается URL HTTP или HTTPS
 ok
-test_errors_do_not_stop_queue (test_lab8.DownloadTests.test_errors_do_not_stop_queue) ... [1/4] №1 error ClientResponseError 404, message='Not Found', url='http://127.0.0.1:44273/missing'
+test_errors_do_not_stop_queue (test_lab8.DownloadTests.test_errors_do_not_stop_queue) ... [1/4] №1 error ClientResponseError 404, message='Not Found', url='http://127.0.0.1:43159/missing'
 [2/4] №2 error ValueError Недопустимый Content-Type text/plain
 [3/4] №3 error ValueError Пустой ответ
 ok
@@ -14,6 +28,8 @@ test_timeout (test_lab8.DownloadTests.test_timeout) ... [1/1] №1 error Timeout
 ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 0.702s
+Ran 22 tests in 1.733s
 
 OK
+
+PEP 8: python -m pycodestyle *.py — exit code 0, замечаний нет.

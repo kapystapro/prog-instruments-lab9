@@ -1,0 +1,7 @@
+# Локальная разработка: меньше одновременных загрузок и подробные логи.
+environment: dev
+download:
+  limit: 3
+  timeout: 5.0
+logging:
+  level: DEBUG

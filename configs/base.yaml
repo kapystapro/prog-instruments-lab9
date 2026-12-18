@@ -1,0 +1,11 @@
+# Общие параметры для всех окружений.
+paths:
+  input: images.csv
+  output: downloads/${environment}
+
+download:
+  limit: 20
+  timeout: 15.0
+
+logging:
+  level: INFO
