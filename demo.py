@@ -36,7 +36,8 @@ async def server():
                 raise web.HTTPNotFound()
             if key == "text":
                 return web.Response(text="not an image")
-            body = b"" if key == "empty" else png(int(key) if key.isdigit() else 0)
+            number = int(key) if key.isdigit() else 0
+            body = b"" if key == "empty" else png(number)
             return web.Response(body=body, content_type="image/png")
         finally:
             stats["active"] -= 1

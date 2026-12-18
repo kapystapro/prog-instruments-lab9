@@ -1,0 +1,4 @@
+# Рабочее окружение: наследуем лимит и уровень логирования из base.
+environment: prod
+download:
+  timeout: 30.0

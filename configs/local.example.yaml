@@ -1,0 +1,5 @@
+# Пример необязательного пользовательского слоя.
+paths:
+  output: downloads/custom
+download:
+  limit: 2

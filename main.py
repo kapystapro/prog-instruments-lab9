@@ -10,10 +10,22 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import aiohttp
+from omegaconf.errors import OmegaConfBaseException
+
+from config_loader import (
+    LOG_LEVELS,
+    PROFILES,
+    config_as_yaml,
+    load_config,
+)
 
 LOG = logging.getLogger("images")
-TYPES = {"image/png": "png", "image/jpeg": "jpg", "image/gif": "gif",
-         "image/webp": "webp"}
+TYPES = {
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/gif": "gif",
+    "image/webp": "webp",
+}
 MAX_BYTES = 10 * 1024 * 1024
 
 
@@ -43,7 +55,9 @@ async def download(session, url, folder, index):
         response.raise_for_status()
         ext = TYPES.get(response.content_type)
         if not ext:
-            raise ValueError(f"Недопустимый Content-Type {response.content_type}")
+            raise ValueError(
+                f"Недопустимый Content-Type {response.content_type}"
+            )
         data = bytearray()
         async for block in response.content.iter_chunked(65536):
             if len(data) + len(block) > MAX_BYTES:
@@ -76,13 +90,18 @@ async def run(source, folder, limit=20, timeout=15):
             try:
                 detail = await download(session, url, folder, index)
                 status = "ok"
-            except (aiohttp.ClientError, OSError, ValueError, asyncio.TimeoutError) as exc:
+            except (
+                aiohttp.ClientError, OSError, ValueError, asyncio.TimeoutError
+            ) as exc:
                 status = "error"
                 detail = f"{type(exc).__name__} {exc}".strip()
             results[index - 1] = (index, status, detail)
             completed += 1
-            LOG.log(logging.INFO if status == "ok" else logging.WARNING,
-                    "[%d/%d] №%d %s %s", completed, len(urls), index, status, detail)
+            LOG.log(
+                logging.INFO if status == "ok" else logging.WARNING,
+                "[%d/%d] №%d %s %s",
+                completed, len(urls), index, status, detail,
+            )
 
     async with aiohttp.ClientSession(
         timeout=aiohttp.ClientTimeout(total=timeout),
@@ -94,7 +113,10 @@ async def run(source, folder, limit=20, timeout=15):
                 group.create_task(worker(session))
     await asyncio.to_thread(write_report, folder / "report.csv", results)
     success = sum(status == "ok" for _, status, _ in results)
-    LOG.info("Всего %d, сохранено %d, ошибок %d", len(urls), success, len(urls)-success)
+    LOG.info(
+        "Всего %d, сохранено %d, ошибок %d",
+        len(urls), success, len(urls) - success,
+    )
     return results
 
 
@@ -105,16 +127,58 @@ def write_report(path, results):
         writer.writerows(results)
 
 
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+def main(argv=None):
+    """Apply layered settings, preserving the existing CLI overrides."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("csv", type=Path)
-    parser.add_argument("--out", type=Path, default=Path("downloads"))
-    parser.add_argument("--limit", type=int, default=20)
-    parser.add_argument("--timeout", type=float, default=15)
-    args = parser.parse_args()
+    parser.add_argument("csv", type=Path, nargs="?")
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--limit", type=int)
+    parser.add_argument("--timeout", type=float)
+    parser.add_argument("--profile", choices=PROFILES, default="dev")
+    parser.add_argument("--config", type=Path, help="Дополнительный YAML")
+    parser.add_argument("--log-level", choices=LOG_LEVELS)
+    parser.add_argument(
+        "--show-config", action="store_true", help="Показать итоговый YAML"
+    )
+    args = parser.parse_args(argv)
+
+    overrides = {}
+    if args.csv is not None:
+        overrides.setdefault("paths", {})["input"] = str(args.csv)
+    if args.out is not None:
+        overrides.setdefault("paths", {})["output"] = str(args.out)
+    if args.limit is not None:
+        overrides.setdefault("download", {})["limit"] = args.limit
+    if args.timeout is not None:
+        overrides.setdefault("download", {})["timeout"] = args.timeout
+    if args.log_level is not None:
+        overrides.setdefault("logging", {})["level"] = args.log_level
+
     try:
-        rows = asyncio.run(run(args.csv, args.out, args.limit, args.timeout))
-    except (OSError, ValueError, csv.Error) as exc:
+        config = load_config(args.profile, args.config, overrides)
+        if args.show_config:
+            print(config_as_yaml(config), end="")
+            return 0
+        logging.basicConfig(
+            level=config.logging.level,
+            format="%(levelname)s %(message)s",
+        )
+        LOG.info(
+            "Профиль: %s, лимит: %d, таймаут: %s",
+            config.environment, config.download.limit, config.download.timeout,
+        )
+        rows = asyncio.run(
+            run(
+                Path(config.paths.input),
+                Path(config.paths.output),
+                config.download.limit,
+                config.download.timeout,
+            )
+        )
+    except (OSError, ValueError, csv.Error, OmegaConfBaseException) as exc:
         parser.error(str(exc))
-    raise SystemExit(int(any(row[1] == "error" for row in rows)))
+    return int(any(row[1] == "error" for row in rows))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

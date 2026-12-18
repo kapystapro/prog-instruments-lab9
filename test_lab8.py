@@ -16,7 +16,9 @@ class DownloadTests(unittest.IsolatedAsyncioTestCase):
         self.out = Path(tmp.name) / "out"
 
     async def batch(self, base, *keys, **kwargs):
-        self.source.write_text("url\n" + "".join(f"{base}/{k}\n" for k in keys))
+        self.source.write_text(
+            "url\n" + "".join(f"{base}/{k}\n" for k in keys)
+        )
         return await run(self.source, self.out, **kwargs)
 
     async def test_parallelism_and_order(self):
@@ -27,11 +29,14 @@ class DownloadTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(status, "ok")
                 self.assertEqual((self.out / name).read_bytes(), png(n))
             with (self.out / "report.csv").open(encoding="utf-8-sig") as file:
-                self.assertEqual([r["index"] for r in csv.DictReader(file)], list("1234"))
+                indices = [r["index"] for r in csv.DictReader(file)]
+                self.assertEqual(indices, list("1234"))
 
     async def test_errors_do_not_stop_queue(self):
         async with server() as (base, stats):
-            rows = await self.batch(base, "missing", "text", "empty", "1", limit=1)
+            rows = await self.batch(
+                base, "missing", "text", "empty", "1", limit=1
+            )
             self.assertEqual(stats["peak"], 1)
             self.assertEqual([r[1] for r in rows], ["error"] * 3 + ["ok"])
             self.assertIn("404", rows[0][2])
